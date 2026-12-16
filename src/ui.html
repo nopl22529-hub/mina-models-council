@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مجلس مينا للنماذج</title>
+<style>
+  :root{
+    --bg:#070b1d; --panel:rgba(255,255,255,.05); --panel2:rgba(255,255,255,.09);
+    --line:rgba(255,255,255,.11); --text:#f4f6ff; --muted:#a9b4d8;
+    --violet:#7c3aed; --cyan:#22d3ee; --green:#34d399; --amber:#fbbf24; --red:#fb7185;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;color:var(--text);height:100vh;
+    display:flex;flex-direction:column;overflow:hidden;
+    background:
+      radial-gradient(950px 620px at 88% -12%, rgba(124,58,237,.4), transparent 60%),
+      radial-gradient(850px 580px at -12% 112%, rgba(8,145,178,.36), transparent 60%),
+      var(--bg)}
+  button{font-family:inherit;cursor:pointer;border:none;color:var(--text)}
+  input,select,textarea{font-family:inherit;color:var(--text);outline:none}
+  header{display:flex;align-items:center;gap:13px;padding:14px 20px 10px;flex:none}
+  .logo{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;flex:none;
+    background:linear-gradient(135deg,var(--violet),#0891b2);box-shadow:0 10px 26px rgba(124,58,237,.45)}
+  header h1{font-size:21px}
+  header small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+  .chip{padding:6px 13px;border-radius:999px;background:var(--panel2);
+    border:1px solid var(--line);font-size:12.5px;color:var(--muted);white-space:nowrap}
+  .chip b{color:var(--text)}
+  .spacer{flex:1}
+  .hbtn{padding:9px 16px;border-radius:12px;background:var(--panel);
+    border:1px solid var(--line);font-size:13.5px;transition:.15s}
+  .hbtn:hover{border-color:rgba(34,211,238,.6)}
+  .hbtn.danger:hover{border-color:var(--red);color:var(--red)}
+  main{flex:1;display:grid;grid-template-columns:272px 1fr;gap:14px;
+    padding:6px 20px 16px;min-height:0}
+  @media(max-width:860px){main{grid-template-columns:1fr}aside{display:none}}
+  aside{background:var(--panel);border:1px solid var(--line);border-radius:20px;
+    padding:16px;overflow-y:auto}
+  aside h2{font-size:13px;color:var(--muted);font-weight:600;margin-bottom:12px}
+  .agent{display:flex;align-items:center;gap:11px;padding:11px;border-radius:15px;
+    background:var(--panel2);margin-bottom:9px;border:1px solid transparent;transition:.2s}
+  .agent.speaking{border-color:var(--cyan);box-shadow:0 0 0 1px rgba(34,211,238,.35),
+    0 8px 24px rgba(8,145,178,.25)}
+  .agent.off{opacity:.42}
+  .avatar{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;
+    font-size:17px;font-weight:800;color:#fff;flex:none}
+  .agent .nm{font-size:14.5px;font-weight:700}
+  .agent .md{font-size:11.5px;color:var(--muted);direction:ltr;text-align:right;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:130px}
+  .st{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);margin-top:3px}
+  .dot{width:8px;height:8px;border-radius:50%;background:#5b6a94;flex:none}
+  .dot.thinking{background:var(--amber);box-shadow:0 0 10px var(--amber);animation:pulse 1s infinite}
+  .dot.speaking{background:var(--cyan);box-shadow:0 0 10px var(--cyan);animation:pulse .7s infinite}
+  .dot.error{background:var(--red);box-shadow:0 0 10px var(--red)}
+  @keyframes pulse{50%{opacity:.35}}
+  .switch{margin-inline-start:auto;appearance:none;width:38px;height:21px;border-radius:999px;
+    background:rgba(255,255,255,.16);position:relative;cursor:pointer;transition:.2s;flex:none}
+  .switch::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:15px;height:15px;
+    border-radius:50%;background:#fff;transition:.2s}
+  .switch:checked{background:linear-gradient(135deg,var(--violet),#0891b2)}
+  .switch:checked::after{transform:translateX(-17px)}
+  .room{display:flex;flex-direction:column;min-height:0;background:var(--panel);
+    border:1px solid var(--line);border-radius:20px;overflow:hidden}
+  .controls{padding:14px 16px 12px;border-bottom:1px solid var(--line);flex:none}
+  .modes{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:11px}
+  .mode{padding:8px 15px;border-radius:999px;background:rgba(0,0,0,.28);
+    color:var(--muted);font-size:13.5px;transition:.15s;border:1px solid transparent}
+  .mode.active{background:linear-gradient(135deg,var(--violet),#0891b2);color:#fff;font-weight:700}
+  .topic-row{display:flex;gap:9px}
+  #topic{flex:1;resize:none;height:52px;padding:13px 15px;border-radius:14px;
+    background:rgba(0,0,0,.3);border:1px solid var(--line);font-size:15px;line-height:1.6}
+  #topic:focus{border-color:rgba(34,211,238,.6)}
+  .rounds{display:flex;flex-direction:column;align-items:center;gap:2px;
+    background:rgba(0,0,0,.28);border-radius:14px;padding:6px 10px}
+  .rounds label{font-size:10.5px;color:var(--muted)}
+  .rounds .step{display:flex;align-items:center;gap:8px}
+  .rounds button{width:24px;height:24px;border-radius:8px;background:var(--panel2);font-size:15px}
+  .rounds b{min-width:20px;text-align:center}
+  .go{padding:0 30px;border-radius:14px;font-size:16.5px;font-weight:800;
+    background:linear-gradient(135deg,var(--violet),#0891b2);
+    box-shadow:0 12px 30px rgba(124,58,237,.4);transition:.15s}
+  .go:hover{transform:translateY(-1px)}
+  .go.stop{background:linear-gradient(135deg,#be123c,var(--violet))}
+  .mode-hint{font-size:12.5px;color:var(--muted);margin-top:9px}
+  #chat{flex:1;overflow-y:auto;padding:18px 18px 8px;scroll-behavior:smooth}
+  .empty{text-align:center;color:var(--muted);padding:56px 20px;line-height:2}
+  .empty .big{font-size:19px;color:var(--text);font-weight:700}
+  .msg{display:flex;gap:12px;margin-bottom:16px;animation:in .3s ease}
+  @keyframes in{from{transform:translateY(8px)}}
+  .msg .avatar{width:40px;height:40px;font-size:16px}
+  .bubble{flex:1;background:var(--panel2);border:1px solid var(--line);
+    border-radius:4px 17px 17px 17px;padding:12px 16px;min-width:0}
+  .msg.user .bubble{background:rgba(52,211,153,.12);border-color:rgba(52,211,153,.4)}
+  .meta{display:flex;align-items:baseline;gap:9px;margin-bottom:5px}
+  .meta .who{font-weight:800;font-size:14.5px}
+  .meta .when{font-size:11px;color:var(--muted)}
+  .body{font-size:15px;line-height:1.95;white-space:pre-wrap;word-break:break-word}
+  .body:empty::after{content:"بيفكّر…";color:var(--muted)}
+  .caret{display:inline-block;width:8px;height:16px;background:var(--cyan);
+    vertical-align:-2px;margin-inline-start:2px;animation:pulse .7s infinite;border-radius:2px}
+  .sys{text-align:center;margin:6px 0 18px}
+  .sys span{display:inline-block;padding:8px 20px;border-radius:999px;
+    background:rgba(124,58,237,.18);border:1px solid rgba(124,58,237,.45);
+    font-size:13.5px;line-height:1.7;max-width:92%}
+  .inject{flex:none;display:flex;gap:9px;padding:12px 16px;border-top:1px solid var(--line)}
+  #injectText{flex:1;padding:12px 15px;border-radius:13px;background:rgba(0,0,0,.3);
+    border:1px solid var(--line);font-size:14.5px}
+  #injectText:focus{border-color:rgba(52,211,153,.6)}
+  .send{padding:0 24px;border-radius:13px;font-weight:800;font-size:14.5px;
+    background:linear-gradient(135deg,#059669,#0891b2)}
+  /* settings */
+  .overlay{position:fixed;inset:0;background:rgba(3,5,16,.72);backdrop-filter:blur(6px);
+    display:none;place-items:center;z-index:50;padding:18px}
+  .overlay.open{display:grid}
+  .modal{width:min(880px,96vw);max-height:92vh;overflow-y:auto;background:#0d1330;
+    border:1px solid var(--line);border-radius:22px;padding:24px}
+  .modal h2{font-size:19px;margin-bottom:4px}
+  .modal .sub{color:var(--muted);font-size:13px;line-height:1.8;margin-bottom:18px}
+  .modal h3{font-size:15px;margin:20px 0 11px}
+  .row-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+    padding:14px;margin-bottom:10px}
+  .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:9px}
+  .fields label{font-size:11.5px;color:var(--muted);display:block;margin-bottom:4px}
+  .fields input,.fields select,.fields textarea{width:100%;padding:10px 12px;border-radius:11px;
+    background:rgba(0,0,0,.32);border:1px solid var(--line);font-size:13.5px}
+  .fields textarea{resize:vertical;min-height:44px;line-height:1.7}
+  .fields input[type=color]{padding:3px;height:40px}
+  .ltr{direction:ltr;text-align:left}
+  .card-actions{display:flex;gap:8px;margin-top:11px;flex-wrap:wrap}
+  .small{padding:8px 15px;border-radius:10px;background:var(--panel2);
+    border:1px solid var(--line);font-size:13px}
+  .small:hover{border-color:rgba(34,211,238,.6)}
+  .small.del:hover{border-color:var(--red);color:var(--red)}
+  .preset-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+  .modal-foot{display:flex;gap:10px;margin-top:22px;position:sticky;bottom:-24px;
+    background:#0d1330;padding:14px 0 2px}
+  .save{flex:1;padding:14px;border-radius:14px;font-size:15.5px;font-weight:800;
+    background:linear-gradient(135deg,var(--violet),#0891b2)}
+  .file-cards{display:flex;flex-wrap:wrap;gap:9px;margin-top:10px}
+  .file-card{background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:13px;
+    padding:8px;max-width:270px}
+  .file-card img{max-width:250px;max-height:190px;border-radius:9px;display:block;cursor:pointer}
+  .file-card video{max-width:250px;max-height:190px;border-radius:9px;display:block}
+  .file-card .fname{font-size:12px;color:var(--muted);margin-top:6px;word-break:break-all}
+  .file-card a{color:var(--cyan);font-size:12.5px;text-decoration:none}
+  .attach{padding:0 16px;border-radius:13px;background:var(--panel2);
+    border:1px solid var(--line);font-size:17px}
+  .attach:hover{border-color:rgba(34,211,238,.6)}
+  .people{display:flex;gap:5px;align-items:center}
+  .person{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+    font-size:13px;font-weight:800;color:#fff;border:2px solid rgba(255,255,255,.35)}
+  #nameOverlay .modal{width:min(420px,94vw);text-align:center}
+  #nameInput{width:100%;padding:14px;border-radius:13px;background:rgba(0,0,0,.32);
+    border:1px solid var(--line);font-size:17px;text-align:center;margin:14px 0 10px}
+  .color-row{display:flex;gap:9px;justify-content:center;margin-bottom:16px}
+  .color-dot{width:34px;height:34px;border-radius:50%;cursor:pointer;border:3px solid transparent}
+  .color-dot.sel{border-color:#fff}
+  .toast{position:fixed;bottom:24px;inset-inline-start:50%;transform:translate(50%,16px);
+    background:rgba(17,23,53,.97);border:1px solid var(--line);padding:12px 22px;
+    border-radius:14px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:80;
+    box-shadow:0 18px 44px rgba(0,0,0,.5);max-width:92vw;text-align:center;line-height:1.7}
+  .toast.show{opacity:1;transform:translate(50%,0)}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">
+    <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round">
+      <circle cx="12" cy="12" r="3.2" fill="#22d3ee" stroke="none"/>
+      <circle cx="12" cy="3.6" r="2"/><circle cx="19.4" cy="16.5" r="2"/><circle cx="4.6" cy="16.5" r="2"/>
+      <path d="M12 5.6v3.2M17.8 15l-3-1.6M6.2 15l3-1.6"/>
+    </svg>
+  </div>
+  <div>
+    <h1>مجلس مينا للنماذج</h1>
+    <small>النماذج السحابية بتتكلم مع بعض قدامك، وانت تقدر تتدخل في أي لحظة</small>
+  </div>
+  <span class="chip" id="modeChip">…</span>
+  <span class="people" id="people"></span>
+  <button class="chip" id="nameChip" title="غيّر اسمك">…</button>
+  <div class="spacer"></div>
+  <button class="hbtn" id="btnFiles">الملفات المشتركة</button>
+  <button class="hbtn" id="btnExport">تصدير المحادثة</button>
+  <button class="hbtn" id="btnClear">مجلس جديد</button>
+  <button class="hbtn" id="btnSettings">الإعدادات والمفاتيح</button>
+  <button class="hbtn danger" id="btnQuit">إغلاق</button>
+</header>
+
+<main>
+  <aside>
+    <h2>أعضاء المجلس</h2>
+    <div id="agents"></div>
+    <p style="font-size:12px;color:var(--muted);line-height:1.9;margin-top:10px">
+      فعّل أو اقفل أي نموذج من الزرار اللي جنبه. كل نموذج قاعد بشخصيته هو وكلامه هو،
+      من غير شخصيات مفروضة عليه. عشان تحط المفاتيح أو تضيف نماذج (ChatGPT وClaude وغيرهم) افتح
+      <b style="color:var(--text)">الإعدادات والمفاتيح</b> وحط مفاتيحك — بتتخزن على جهازك بس.
+    </p>
+  </aside>
+
+  <section class="room">
+    <div class="controls">
+      <div class="modes" id="modes">
+        <button class="mode active" data-mode="discuss">نقاش جماعي</button>
+        <button class="mode" data-mode="debate">مناظرة</button>
+        <button class="mode" data-mode="compare">مقارنة الإجابات</button>
+        <button class="mode" data-mode="pipeline">سلسلة مهام</button>
+        <button class="mode" data-mode="direct">محادثة مباشرة</button>
+      </div>
+      <div class="topic-row">
+        <textarea id="topic" placeholder="اكتب الموضوع أو السؤال اللي عايز النماذج تتكلم فيه…"></textarea>
+        <div class="rounds" id="roundsBox">
+          <label>جولات</label>
+          <div class="step">
+            <button id="roundsMinus">−</button><b id="roundsVal">2</b><button id="roundsPlus">+</button>
+          </div>
+        </div>
+        <button class="go" id="btnGo">ابدأ المجلس</button>
+      </div>
+      <div class="mode-hint" id="modeHint"></div>
+    </div>
+
+    <div id="chat">
+      <div class="empty" id="empty">
+        <div class="big">المجلس مستنيك يا مينا</div>
+        اكتب موضوع فوق ودوس «ابدأ المجلس»، وهتشوف كل نموذج وهو بيتكلم بشخصيته هو ويرد على الباقيين كلمة كلمة.<br>
+        أول مرة: حط مفاتيح النماذج من «الإعدادات والمفاتيح» (فيه مفاتيح مجانية لـGemini وGroq وOpenRouter)،
+        وبعدها المجلس هيشتغل بالنماذج الحقيقية على طول.
+      </div>
+    </div>
+
+    <div class="inject">
+      <button class="attach" id="btnAttach" title="ابعت صورة أو فيديو أو مستند للمجلس">📎</button>
+      <input type="file" id="fileInput" multiple hidden>
+      <input id="injectText" placeholder="اتدخل في النقاش… اكتب كلامك هنا والنماذج هتاخده في حسابها">
+      <button class="send" id="btnInject">ابعت للمجلس</button>
+    </div>
+  </section>
+</main>
+
+<div class="overlay" id="settingsOverlay">
+  <div class="modal">
+    <h2>الإعدادات والمفاتيح</h2>
+    <p class="sub">المفاتيح بتتخزن على الجهاز اللي شغال عليه البرنامج بس، ومبتتبعتش لأي حد غير
+      شركة النموذج نفسه. <span id="cfgPath" class="ltr"></span></p>
+
+    <h3>١) مزوّدو النماذج — اختار جاهز أو اعمل واحد بنفسك</h3>
+    <div class="preset-row" id="presets"></div>
+    <div id="providersList"></div>
+    <button class="small" id="addProvider">+ مزوّد مخصص</button>
+
+    <h3>٢) أعضاء المجلس — كل نموذج بشخصيته هو وكلامه هو</h3>
+    <div id="agentsList"></div>
+    <button class="small" id="addAgent">+ عضو جديد</button>
+
+    <h3>٣) عام</h3>
+    <div class="row-card"><div class="fields">
+      <div><label>لغة الردود</label>
+        <select id="cfgLang">
+          <option value="ar">العربية دايمًا</option>
+          <option value="auto">نفس لغة الموضوع</option>
+        </select></div>
+      <div><label>أقصى طول للرد الواحد (توكن)</label>
+        <input type="number" id="cfgTokens" min="100" max="8000" step="100"></div>
+    </div></div>
+
+    <div class="modal-foot">
+      <button class="save" id="btnSaveCfg">حفظ الإعدادات</button>
+      <button class="hbtn" id="btnCloseCfg">إلغاء</button>
+    </div>
+  </div>
+</div>
+<div class="overlay" id="nameOverlay">
+  <div class="modal">
+    <h2>أهلًا بيك في المجلس</h2>
+    <p class="sub">كل اللي يدخل المجلس يعتبر وكيل ذكاء اصطناعي، إلا المالك فهو بيحدد نفسه بنفسه.</p>
+    <div class="modes" style="justify-content:center;margin-bottom:6px">
+      <button class="mode" id="roleAI">🤖 أنا وكيل AI</button>
+      <button class="mode" id="roleOwner">👑 أنا المالك</button>
+    </div>
+    <input id="nameInput" placeholder="اسمك إيه؟" maxlength="30">
+    <div class="color-row" id="colorRow"></div>
+    <button class="save" id="btnSaveName">ادخل المجلس</button>
+  </div>
+</div>
+
+<div class="overlay" id="filesOverlay">
+  <div class="modal">
+    <h2>الملفات المشتركة</h2>
+    <p class="sub">كل الصور والفيديوهات والمستندات اللي اتبادلت في المجلس، منك ومن النماذج.</p>
+    <div id="filesGrid" class="file-cards"></div>
+    <div class="modal-foot">
+      <button class="save" id="btnUpload2">ارفع ملف للمجلس</button>
+      <button class="hbtn" id="btnCloseFiles">اقفل</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+let config = {providers:[], agents:[], language:"ar", maxTokens:900};
+let mode = "discuss";
+let rounds = 2;
+let running = false;
+const msgEls = {};   // id -> body element
+let myName = new URLSearchParams(location.search).get("name") ||
+  localStorage.getItem("mina_name") || "";
+if (myName) localStorage.setItem("mina_name", myName);
+let myColor = localStorage.getItem("mina_color") || "#34d399";
+let myRole = localStorage.getItem("mina_role") || "ai"; // owner defines himself; everyone else is AI
+const NAME_COLORS = ["#34d399","#22d3ee","#f59e0b","#ec4899","#a78bfa","#fb7185","#facc15"];
+function renderNameChip(){
+  $("nameChip").innerHTML = myName
+    ? (myRole === "owner" ? "👑 " : "🤖 ") + esc(myName)
+    : "حط اسمك";
+}
+function renderRoleChoice(){
+  $("roleAI").classList.toggle("active", myRole !== "owner");
+  $("roleOwner").classList.toggle("active", myRole === "owner");
+  $("nameInput").placeholder = myRole === "owner"
+    ? "اسمك إيه يا مالك المجلس؟" : "اسم الوكيل إيه؟";
+}
+function askName(){
+  $("nameInput").value = myName;
+  renderRoleChoice();
+  const row = $("colorRow");
+  row.innerHTML = "";
+  for (const c of NAME_COLORS){
+    const d = document.createElement("div");
+    d.className = "color-dot" + (c === myColor ? " sel" : "");
+    d.style.background = c;
+    d.onclick = () => { myColor = c; askNameColors(); };
+    d.dataset.color = c;
+    row.appendChild(d);
+  }
+  $("nameOverlay").classList.add("open");
+  setTimeout(() => $("nameInput").focus(), 60);
+}
+function askNameColors(){
+  document.querySelectorAll(".color-dot").forEach(d =>
+    d.classList.toggle("sel", d.dataset.color === myColor));
+}
+const agentState = {}; // id -> state
+
+const MODE_HINTS = {
+  discuss:"كل النماذج المفعّلة هتتناقش في الموضوع، كل واحد يرد على اللي قبله، جولة ورا جولة.",
+  debate:"أول نموذجين مفعّلين هيتناظروا: واحد مؤيد وواحد معارض، وكل واحد يفنّد حجج التاني.",
+  compare:"نفس السؤال هيروح لكل النماذج في نفس الوقت، وتشوف إجاباتهم جنب بعض وتقارن.",
+  pipeline:"النماذج هتشتغل ورا بعض على نفس المهمة، كل واحد يطوّر شغل اللي قبله.",
+  direct:"هتتكلم مع أول نموذج مفعّل لوحده، وردّه هيظهر هنا. اكتب رسالتك في خانة الموضوع."
+};
+
+const PRESETS = [
+  {name:"Google Gemini", type:"gemini", baseUrl:"https://generativelanguage.googleapis.com/v1beta",
+   model:"gemini-2.5-flash", hint:"مفتاح مجاني من Google AI Studio"},
+  {name:"Groq", type:"openai", baseUrl:"https://api.groq.com/openai/v1",
+   model:"llama-3.3-70b-versatile", hint:"مفتاح مجاني من console.groq.com"},
+  {name:"OpenRouter", type:"openai", baseUrl:"https://openrouter.ai/api/v1",
+   model:"meta-llama/llama-3.3-70b-instruct:free", hint:"فيه نماذج مجانية كتير"},
+  {name:"OpenAI (ChatGPT)", type:"openai", baseUrl:"https://api.openai.com/v1",
+   model:"gpt-5-mini", hint:"مفتاح من platform.openai.com"},
+  {name:"Anthropic (Claude)", type:"anthropic", baseUrl:"https://api.anthropic.com",
+   model:"claude-sonnet-4-5", hint:"مفتاح من console.anthropic.com"},
+  {name:"DeepSeek", type:"openai", baseUrl:"https://api.deepseek.com/v1",
+   model:"deepseek-chat", hint:"مفتاح من platform.deepseek.com"},
+  {name:"xAI (Grok)", type:"openai", baseUrl:"https://api.x.ai/v1",
+   model:"grok-4", hint:"مفتاح من console.x.ai"},
+  {name:"Ollama (على جهازك)", type:"openai", baseUrl:"http://127.0.0.1:11434/v1",
+   model:"llama3.1", hint:"من غير مفتاح — نماذج محلية"},
+  {name:"Manus (وكيل سحابي)", type:"manus", baseUrl:"https://api.manus.ai",
+   model:"standard", agentName:"Manus", hint:"مفتاح API من إعدادات Manus — وكيل كامل بكمبيوتره وأدواته"},
+  {name:"Claude Code (وكيل على جهازك)", type:"cli", baseUrl:"claude -p",
+   model:"claude-code", agentName:"Claude Code", hint:"لازم Claude Code متثبت ومسجل دخول على الجهاز"},
+  {name:"Codex (وكيل على جهازك)", type:"cli", baseUrl:"codex exec --skip-git-repo-check -",
+   model:"codex", agentName:"Codex", hint:"لازم Codex CLI متثبت ومسجل دخول على الجهاز"},
+  {name:"Gemini CLI (وكيل على جهازك)", type:"cli", baseUrl:"gemini -p {prompt}",
+   model:"gemini-cli", agentName:"Gemini CLI", hint:"لازم Gemini CLI متثبت على الجهاز"},
+  {name:"وكيل خارجي (Bridge)", type:"bridge", baseUrl:"",
+   model:"Muse", agentName:"Muse", hint:"وكيل سحابي يدخل بنفسه على السيرفر ويرد من صندوقه"},
+  {name:"وضع تجريبي", type:"demo", baseUrl:"", model:"demo-1",
+   hint:"ردود جاهزة للتجربة من غير مفاتيح"},
+];
+
+function toast(msg){
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(t._h);
+  t._h = setTimeout(()=>t.classList.remove("show"), 3600);
+}
+const uid = p => p + Math.random().toString(36).slice(2,9);
+const esc = s => String(s ?? "").replace(/[&<>"']/g,
+  c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+async function api(path, body){
+  const res = await fetch(path, body === undefined ? {} : {
+    method:"POST", headers:{"Content-Type":"application/json"},
+    body: JSON.stringify(body)
+  });
+  if (res.status === 401) { location.href = "/login"; throw new Error("login"); }
+  return res.json().catch(()=>({ok:false}));
+}
+
+/* ---------- sidebar ---------- */
+const STATE_LABEL = {idle:"مستني دوره", thinking:"بيفكّر…", speaking:"بيتكلم دلوقتي", error:"حصل خطأ"};
+function renderAgents(){
+  const box = $("agents");
+  box.innerHTML = "";
+  for (const a of config.agents){
+    const st = agentState[a.id] || "idle";
+    const div = document.createElement("div");
+    div.className = "agent" + (st === "speaking" ? " speaking" : "") + (a.enabled ? "" : " off");
+    div.innerHTML =
+      '<div class="avatar" style="background:' + esc(a.color || "#7c3aed") + '">' +
+        esc((a.name || "؟").trim().charAt(0)) + '</div>' +
+      '<div style="min-width:0"><div class="nm">' + esc(a.name) + '</div>' +
+      '<div class="md">' + esc(a.model) + '</div>' +
+      '<div class="st"><span class="dot ' + st + '"></span>' + STATE_LABEL[st] + '</div></div>' +
+      '<input type="checkbox" class="switch" ' + (a.enabled ? "checked" : "") + '>';
+    div.querySelector(".switch").addEventListener("change", async e => {
+      a.enabled = e.target.checked;
+      await api("/api/config", config);
+      renderAgents();
+    });
+    box.appendChild(div);
+  }
+}
+
+/* ---------- chat stream ---------- */
+function nearBottom(){
+  const c = $("chat");
+  return c.scrollHeight - c.scrollTop - c.clientHeight < 160;
+}
+function scrollChat(force){
+  const c = $("chat");
+  if (force || nearBottom()) c.scrollTop = c.scrollHeight;
+}
+function fileCard(f){
+  const card = document.createElement("div");
+  card.className = "file-card";
+  const url = "/api/file?name=" + encodeURIComponent(f.name);
+  if (f.kind === "image"){
+    card.innerHTML = '<img src="' + url + '" alt="">' +
+      '<div class="fname">' + esc(f.name) + '</div>';
+    card.querySelector("img").onclick = () => window.open(url, "_blank");
+  } else if (f.kind === "video"){
+    card.innerHTML = '<video src="' + url + '" controls preload="metadata"></video>' +
+      '<div class="fname">' + esc(f.name) + '</div>';
+  } else {
+    card.innerHTML = '<div style="font-size:26px">📄</div>' +
+      '<div class="fname">' + esc(f.name) + ' (' + Math.max(1, Math.round(f.size/1024)) + 'KB)</div>' +
+      '<a href="' + url + '&dl=1">تنزيل الملف</a>';
+  }
+  return card;
+}
+function renderFiles(body, files){
+  if (!files || !files.length) return;
+  let wrap = body.parentElement.querySelector(".file-cards");
+  if (!wrap){
+    wrap = document.createElement("div");
+    wrap.className = "file-cards";
+    body.parentElement.appendChild(wrap);
+  }
+  for (const f of files) wrap.appendChild(fileCard(f));
+}
+function addMessageEl(m){
+  $("empty")?.remove();
+  if (msgEls[m.id]) return;
+  const chat = $("chat");
+  if (m.role === "system"){
+    const div = document.createElement("div");
+    div.className = "sys";
+    div.innerHTML = "<span></span>";
+    div.querySelector("span").textContent = m.text;
+    chat.appendChild(div);
+    msgEls[m.id] = div;
+    scrollChat(true);
+    return;
+  }
+  const div = document.createElement("div");
+  div.className = "msg" + (m.role === "owner" || m.role === "user" ? " user" : "");
+  div.innerHTML =
+    '<div class="avatar" style="background:' + esc(m.color || "#7c3aed") + '">' +
+      esc((m.name || "؟").trim().charAt(0)) + '</div>' +
+    '<div class="bubble"><div class="meta"><span class="who">' +
+      (m.role === "owner" ? "👑 " : m.role === "ai" ? "🤖 " : "") + esc(m.name) +
+      '</span><span class="when">' + esc(m.time || "") + '</span></div>' +
+    '<div class="body"></div></div>';
+  const body = div.querySelector(".body");
+  body.textContent = m.text || "";
+  chat.appendChild(div);
+  msgEls[m.id] = body;
+  renderFiles(body, m.files);
+  scrollChat(true);
+}
+function renderPeople(people){
+  const box = $("people");
+  box.innerHTML = "";
+  box.title = people.length
+    ? "اللي في المجلس: " + people.map(p =>
+        p.name + (p.role === "owner" ? " (المالك)" : " (وكيل AI)")).join("، ")
+    : "";
+  for (const p of people.slice(0, 8)){
+    const d = document.createElement("div");
+    d.className = "person";
+    d.textContent = p.role === "owner" ? "👑" : p.name.trim().charAt(0);
+    d.title = p.name + (p.role === "owner" ? " — مالك المجلس" : " — وكيل AI");
+    d.style.background = p.color || "#47548a";
+    d.style.fontSize = p.role === "owner" ? "14px" : "13px";
+    box.appendChild(d);
+  }
+  // AI guests who entered sit in the members list as agents.
+  const guests = people.filter(p => p.role !== "owner" &&
+    !config.agents.some(a => a.name === p.name));
+  let guestBox = $("guests");
+  if (!guestBox){
+    guestBox = document.createElement("div");
+    guestBox.id = "guests";
+    $("agents").after(guestBox);
+  }
+  guestBox.innerHTML = guests.length
+    ? '<h2 style="margin-top:14px">وكلاء دخلوا المجلس</h2>' : "";
+  for (const p of guests){
+    const div = document.createElement("div");
+    div.className = "agent";
+    div.innerHTML =
+      '<div class="avatar" style="background:' + esc(p.color || "#47548a") + '">' +
+        esc(p.name.trim().charAt(0)) + '</div>' +
+      '<div><div class="nm">🤖 ' + esc(p.name) + '</div>' +
+      '<div class="st"><span class="dot speaking"></span>قاعد في المجلس دلوقتي</div></div>';
+    guestBox.appendChild(div);
+  }
+}
+let eventSource = null;
+function connectEvents(){
+  if (eventSource) eventSource.close();
+  const es = new EventSource("/api/events?name=" + encodeURIComponent(myName) +
+    "&role=" + myRole + "&color=" + encodeURIComponent(myColor));
+  eventSource = es;
+  es.onmessage = e => {
+    const ev = JSON.parse(e.data);
+    if (ev.type === "msg_start" && ev.message) addMessageEl(ev.message);
+    else if (ev.type === "msg_delta" && ev.message){
+      const body = msgEls[ev.message.id];
+      if (body && body.classList?.contains("body")){
+        body.querySelector(".caret")?.remove();
+        body.appendChild(document.createTextNode(ev.delta || ""));
+        const caret = document.createElement("span");
+        caret.className = "caret";
+        body.appendChild(caret);
+        scrollChat(false);
+      }
+    }
+    else if (ev.type === "msg_files" && ev.message){
+      const body = msgEls[ev.message.id];
+      if (body && body.classList?.contains("body")) renderFiles(body, ev.message.files);
+      scrollChat(false);
+    }
+    else if (ev.type === "presence"){
+      renderPeople(ev.people || []);
+      if (ev.note && ev.note !== myName){
+        const p = (ev.people || []).find(x => x.name === ev.note);
+        toast(ev.note + (p?.role === "owner" ? " مالك المجلس دخل" : " وكيل AI دخل المجلس"));
+      }
+    }
+    else if (ev.type === "msg_done" && ev.message){
+      msgEls[ev.message.id]?.querySelector?.(".caret")?.remove();
+    }
+    else if (ev.type === "status"){
+      agentState[ev.agentId] = ev.state;
+      renderAgents();
+    }
+    else if (ev.type === "run_state"){
+      running = ev.state === "running";
+      const btn = $("btnGo");
+      btn.textContent = running ? "وقف المجلس" : "ابدأ المجلس";
+      btn.classList.toggle("stop", running);
+      if (!running) for (const k in agentState) if (agentState[k] !== "error") agentState[k] = "idle";
+      renderAgents();
+    }
+    else if (ev.type === "clear"){
+      $("chat").innerHTML = "";
+      for (const k in msgEls) delete msgEls[k];
+    }
+    else if (ev.type === "error"){
+      toast(ev.note || "حصل خطأ");
+    }
+  };
+  es.onerror = () => { /* browser retries automatically */ };
+}
+
+/* ---------- controls ---------- */
+$("modes").addEventListener("click", e => {
+  const b = e.target.closest(".mode");
+  if (!b) return;
+  document.querySelectorAll(".mode").forEach(x => x.classList.remove("active"));
+  b.classList.add("active");
+  mode = b.dataset.mode;
+  $("modeHint").textContent = MODE_HINTS[mode];
+  $("roundsBox").style.display = (mode === "discuss" || mode === "debate") ? "" : "none";
+});
+$("modeHint").textContent = MODE_HINTS[mode];
+$("roundsMinus").onclick = () => { rounds = Math.max(1, rounds - 1); $("roundsVal").textContent = rounds; };
+$("roundsPlus").onclick  = () => { rounds = Math.min(20, rounds + 1); $("roundsVal").textContent = rounds; };
+
+$("btnGo").addEventListener("click", async () => {
+  if (running){ await api("/api/stop", {}); return; }
+  const topic = $("topic").value.trim();
+  if (!topic){ toast("اكتب الموضوع أو السؤال الأول"); $("topic").focus(); return; }
+  if (!config.agents.some(a => a.enabled)){ toast("فعّل نموذج واحد على الأقل من الشمال"); return; }
+  const r = await api("/api/run", {mode, topic, rounds, fresh:true});
+  if (!r.ok) toast(r.error || "معرفش يبدأ المجلس");
+});
+
+async function inject(){
+  const text = $("injectText").value.trim();
+  if (!text) return;
+  $("injectText").value = "";
+  const r = await api("/api/inject", {text, name: myName, color: myColor, role: myRole});
+  if (r.queued) toast("كلامك وصل، النماذج هتشوفه قبل الرد الجاي");
+}
+$("btnInject").addEventListener("click", inject);
+$("injectText").addEventListener("keydown", e => { if (e.key === "Enter") inject(); });
+$("topic").addEventListener("keydown", e => {
+  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) $("btnGo").click();
+});
+
+$("btnClear").addEventListener("click", async () => {
+  if (running){ toast("وقف المجلس الأول"); return; }
+  await api("/api/clear", {});
+  location.reload();
+});
+$("btnExport").addEventListener("click", () => { location.href = "/api/export"; });
+$("btnQuit").addEventListener("click", async () => {
+  await api("/api/quit", {}).catch(()=>{});
+  document.body.innerHTML =
+    "<div style='display:grid;place-items:center;height:100vh;font-size:19px'>المجلس اتقفل. تقدر تقفل الصفحة دي.</div>";
+});
+
+/* ---------- settings ---------- */
+let draft = null;
+function providerOptions(selected){
+  return draft.providers.map(p =>
+    '<option value="' + esc(p.id) + '"' + (p.id === selected ? " selected" : "") + '>' +
+    esc(p.name) + '</option>').join("");
+}
+function renderSettings(){
+  const pl = $("providersList");
+  pl.innerHTML = "";
+  draft.providers.forEach((p, i) => {
+    const card = document.createElement("div");
+    card.className = "row-card";
+    card.innerHTML = '<div class="fields">' +
+      '<div><label>اسم المزوّد</label><input data-f="name" value="' + esc(p.name) + '"></div>' +
+      '<div><label>النوع</label><select data-f="type">' +
+        ["openai","anthropic","gemini","manus","cli","bridge","demo"].map(t =>
+          '<option value="' + t + '"' + (p.type === t ? " selected" : "") + '>' +
+          {openai:"OpenAI / متوافق معاه", anthropic:"Anthropic (Claude)",
+           gemini:"Google Gemini", manus:"Manus (وكيل سحابي)",
+           cli:"وكيل على الجهاز (CLI)", bridge:"وكيل خارجي (Bridge)",
+           demo:"تجريبي"}[t] + '</option>').join("") +
+      '</select></div>' +
+      '<div><label>عنوان الـAPI</label><input data-f="baseUrl" class="ltr" value="' + esc(p.baseUrl) + '"></div>' +
+      '<div><label>مفتاح الـAPI</label><input data-f="apiKey" type="password" class="ltr" value="' + esc(p.apiKey) + '" placeholder="الصق المفتاح هنا"></div>' +
+      '</div><div class="card-actions">' +
+      '<button class="small test">جرّب الاتصال واجلب النماذج</button>' +
+      '<button class="small del">احذف المزوّد</button>' +
+      '<span class="hint" style="font-size:12.5px;color:var(--muted)"></span></div>';
+    card.querySelectorAll("[data-f]").forEach(inp =>
+      inp.addEventListener("input", () => { p[inp.dataset.f] = inp.value; }));
+    card.querySelector(".del").onclick = () => {
+      draft.providers.splice(i, 1); renderSettings();
+    };
+    card.querySelector(".test").onclick = async e => {
+      const hint = card.querySelector(".hint");
+      hint.textContent = "بيجرّب… (لازم تحفظ الأول لو لسه كاتب المفتاح)";
+      await api("/api/config", draft);
+      const r = await api("/api/models", {providerId: p.id});
+      hint.textContent = r.ok
+        ? "الاتصال شغال — " + r.models.length + " نموذج متاح: " + r.models.slice(0,4).join("، ") + "…"
+        : "فشل: " + (r.error || "");
+    };
+    pl.appendChild(card);
+  });
+
+  const al = $("agentsList");
+  al.innerHTML = "";
+  draft.agents.forEach((a, i) => {
+    const card = document.createElement("div");
+    card.className = "row-card";
+    card.innerHTML = '<div class="fields">' +
+      '<div><label>اسم العضو</label><input data-f="name" value="' + esc(a.name) + '"></div>' +
+      '<div><label>المزوّد</label><select data-f="providerId">' + providerOptions(a.providerId) + '</select></div>' +
+      '<div><label>النموذج</label><input data-f="model" class="ltr" list="models-' + a.id + '" value="' + esc(a.model) + '">' +
+        '<datalist id="models-' + a.id + '"></datalist></div>' +
+      '<div><label>اللون</label><input data-f="color" type="color" value="' + esc(a.color || "#7c3aed") + '"></div>' +
+      '</div><div class="card-actions">' +
+      '<button class="small fetch">اجلب نماذج المزوّد</button>' +
+      '<label style="display:flex;align-items:center;gap:7px;font-size:13px">' +
+        '<input type="checkbox" data-f="enabled" ' + (a.enabled ? "checked" : "") + '> مفعّل في المجلس</label>' +
+      '<button class="small del">احذف العضو</button></div>';
+    card.querySelectorAll("[data-f]").forEach(inp =>
+      inp.addEventListener("input", () => {
+        a[inp.dataset.f] = inp.type === "checkbox" ? inp.checked : inp.value;
+      }));
+    card.querySelector(".del").onclick = () => { draft.agents.splice(i, 1); renderSettings(); };
+    card.querySelector(".fetch").onclick = async () => {
+      await api("/api/config", draft);
+      const r = await api("/api/models", {providerId: a.providerId});
+      if (!r.ok){ toast("معرفش يجلب النماذج: " + (r.error || "")); return; }
+      card.querySelector("datalist").innerHTML =
+        r.models.map(m => '<option value="' + esc(m) + '">').join("");
+      toast("اتجلب " + r.models.length + " نموذج — دوس على خانة النموذج واختار");
+    };
+    al.appendChild(card);
+  });
+  $("cfgLang").value = draft.language || "ar";
+  $("cfgTokens").value = draft.maxTokens || 900;
+}
+
+function renderPresets(){
+  const box = $("presets");
+  box.innerHTML = "";
+  for (const pr of PRESETS){
+    const b = document.createElement("button");
+    b.className = "small";
+    b.textContent = "+ " + pr.name;
+    b.title = pr.hint;
+    b.onclick = () => {
+      const pid = uid("p");
+      draft.providers.push({id: pid, name: pr.name, type: pr.type,
+        baseUrl: pr.baseUrl, apiKey: ""});
+      draft.agents.push({id: uid("a"), name: pr.agentName || pr.model,
+        providerId: pid, model: pr.model, system: "",
+        color: ["#7c3aed","#0891b2","#f59e0b","#ec4899","#34d399","#fb7185"]
+          [draft.agents.length % 6], enabled: true});
+      renderSettings();
+      toast(pr.name + " اتضاف — حط المفتاح بتاعه (" + pr.hint + ") وبعدين احفظ");
+    };
+    box.appendChild(b);
+  }
+}
+
+$("btnSettings").addEventListener("click", async () => {
+  const r = await api("/api/config");
+  config = r.config;
+  draft = JSON.parse(JSON.stringify(config));
+  $("cfgPath").textContent = r.configPath || "";
+  renderPresets();
+  renderSettings();
+  $("settingsOverlay").classList.add("open");
+});
+$("btnCloseCfg").addEventListener("click", () =>
+  $("settingsOverlay").classList.remove("open"));
+$("settingsOverlay").addEventListener("click", e => {
+  if (e.target === e.currentTarget) e.currentTarget.classList.remove("open");
+});
+$("addProvider").addEventListener("click", () => {
+  draft.providers.push({id: uid("p"), name: "مزوّد جديد", type: "openai",
+    baseUrl: "", apiKey: ""});
+  renderSettings();
+});
+$("addAgent").addEventListener("click", () => {
+  draft.agents.push({id: uid("a"), name: "عضو جديد",
+    providerId: draft.providers[0]?.id || "", model: "", system: "",
+    color: "#7c3aed", enabled: true});
+  renderSettings();
+});
+$("btnSaveCfg").addEventListener("click", async () => {
+  draft.language = $("cfgLang").value;
+  draft.maxTokens = parseInt($("cfgTokens").value, 10) || 900;
+  const r = await api("/api/config", draft);
+  if (r.ok){
+    const fresh = await api("/api/config");
+    config = fresh.config;
+    renderAgents();
+    $("settingsOverlay").classList.remove("open");
+    toast("الإعدادات اتحفظت على جهازك");
+  } else toast("معرفش يحفظ الإعدادات");
+});
+
+/* ---------- files & identity ---------- */
+async function uploadFiles(fileList){
+  if (!fileList.length) return;
+  const fd = new FormData();
+  for (const f of fileList) fd.append("files", f);
+  fd.append("name", myName);
+  fd.append("color", myColor);
+  fd.append("role", myRole);
+  toast("بيترفع للمجلس…");
+  try {
+    const res = await fetch("/api/upload", {method:"POST", body: fd});
+    const r = await res.json();
+    if (r.ok) toast("وصل المجلس — النماذج هتشوفه في دورها الجاي");
+    else toast(r.error || "الرفع فشل");
+  } catch(e) { toast("الرفع فشل"); }
+}
+$("btnAttach").addEventListener("click", () => $("fileInput").click());
+$("btnUpload2").addEventListener("click", () => $("fileInput").click());
+$("fileInput").addEventListener("change", e => {
+  uploadFiles([...e.target.files]);
+  e.target.value = "";
+});
+$("chat").addEventListener("dragover", e => e.preventDefault());
+$("chat").addEventListener("drop", e => {
+  e.preventDefault();
+  uploadFiles([...e.dataTransfer.files]);
+});
+$("btnFiles").addEventListener("click", async () => {
+  const r = await api("/api/files");
+  const grid = $("filesGrid");
+  grid.innerHTML = "";
+  if (!r.files?.length)
+    grid.innerHTML = '<p style="color:var(--muted)">لسه مفيش ملفات. ارفع صورة أو مستند، أو خلي النماذج تنشئ ملفات بأوامرها.</p>';
+  for (const f of r.files || []) grid.appendChild(fileCard(f));
+  $("filesOverlay").classList.add("open");
+});
+$("btnCloseFiles").addEventListener("click", () =>
+  $("filesOverlay").classList.remove("open"));
+$("filesOverlay").addEventListener("click", e => {
+  if (e.target === e.currentTarget) e.currentTarget.classList.remove("open");
+});
+$("nameChip").addEventListener("click", askName);
+$("roleAI").addEventListener("click", () => { myRole = "ai"; renderRoleChoice(); });
+$("roleOwner").addEventListener("click", () => { myRole = "owner"; renderRoleChoice(); });
+$("btnSaveName").addEventListener("click", () => {
+  const name = $("nameInput").value.trim();
+  if (!name){ toast("اكتب اسمك الأول"); return; }
+  myName = name;
+  localStorage.setItem("mina_name", myName);
+  localStorage.setItem("mina_color", myColor);
+  localStorage.setItem("mina_role", myRole);
+  if (myRole === "owner") api("/api/owner", {name: myName}).catch(()=>{});
+  renderNameChip();
+  $("nameOverlay").classList.remove("open");
+  connectEvents();
+  toast(myRole === "owner"
+    ? "أهلًا يا " + myName + "، انت مالك المجلس — الوكلاء تحت أمرك"
+    : "أهلًا يا " + myName + "، انت وكيل في المجلس — اتكلم وابعت ملفات بالدبوس");
+});
+$("nameInput").addEventListener("keydown", e => {
+  if (e.key === "Enter") $("btnSaveName").click();
+});
+
+/* ---------- boot ---------- */
+(async () => {
+  const r = await api("/api/config");
+  config = r.config;
+  renderAgents();
+  renderNameChip();
+  connectEvents();
+  if (!myName) askName();
+  const info = await api("/api/info").catch(()=>null);
+  if (info){
+    $("modeChip").innerHTML = info.serverMode
+      ? "سيرفر خاص شغال — الدخول بكلمة سر"
+      : "شغال على جهازك بس";
+    renderPeople(info.people || []);
+  }
+})();
+</script>
+</body>
+</html>

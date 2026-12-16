@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: mina-models-council
+    runtime: docker
+    plan: free
+    envVars:
+      - key: MINA_COUNCIL_PASSWORD
+        generateValue: true
+      - key: MINA_COUNCIL_DATA
+        value: /tmp/mina-council-data
